@@ -39,3 +39,9 @@ def switch_completed(id: int):
             return habit
     
     raise HTTPException(status_code=404, detail='Habit not found')
+
+@app.delete("/api/habits/{habit_id}")
+def delete_habit(habit_id: int):
+    global habits_db
+    habits_db = [h for h in habits_db if h["id"] != habit_id]
+    return {"status": "deleted"}
