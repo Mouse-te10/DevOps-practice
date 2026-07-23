@@ -6,9 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Трекер привычек</title>
     <!-- Подключение React и Babel -->
-    <script src="https://unpkg.com"></script>
-    <script src="https://unpkg.com"></script>
-    <script src="https://unpkg.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
     <style>
         body { font-family: Arial, sans-serif; background: #f4f4f9; padding: 40px; }
         .container { max-width: 400px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
@@ -30,7 +30,7 @@
 
             // Загрузка привычек с бэкенда
             React.useEffect(() => {
-                fetch("http://127.0.0")
+                fetch("http://127.0.0.1:8000/api/habits")
                     .then(res => res.json())
                     .then(data => setHabits(data));
             }, []);
@@ -40,7 +40,7 @@
                 e.preventDefault();
                 if (!newHabit) return;
 
-                fetch("http://127.0.0", {
+                fetch("http://127.0.0.1:8000/api/habits", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ title: newHabit })
@@ -52,12 +52,26 @@
                 });
             };
 
+            const toggleHabit = async (id) => {
+                const res = await fetch(`http://127.0.0.1:8000/api/habits/${id}`, {
+                    method: "PATCH"
+                });
+
+                const updatedHabit = await res.json();
+
+                setHabits(prev =>
+                    prev.map(habit =>
+                        habit.id === id ? updatedHabit : habit
+                    )
+                );
+            };
+
             return (
                 <div className="container">
                     <h1>Мои привычки</h1>
                     <div>
                         {habits.map(habit => (
-                            <div key={habit.id} className="habit-item">
+                            <div key={habit.id} className="habit-item" onClick={() => toggleHabit(habit.id)}>
                                 <span className={habit.completed ? "completed" : ""}>{habit.title}</span>
                                 <span>{habit.completed ? "✅" : "⏳"}</span>
                             </div>
