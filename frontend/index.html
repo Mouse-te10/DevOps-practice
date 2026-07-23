@@ -18,6 +18,7 @@
         form { display: flex; margin-top: 20px; }
         input { flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
         button { padding: 8px 12px; background: #007bff; color: white; border: none; border-radius: 4px; margin-left: 5px; cursor: pointer; }
+        .right-container { display: flex; gap: 10px; }
     </style>
 </head>
 <body>
@@ -66,6 +67,20 @@
                 );
             };
 
+            const deleteHabit = async (id) => {
+                const res = await fetch(`http://127.0.0.1:8000/api/habits/${id}`, {
+                    method: "DELETE"
+                });
+
+                if (res.ok) {
+                    setHabits(prev => 
+                        prev.filter(habit => habit.id !== id)
+                    );
+                } else {
+                    console.error("Не удалось удалить привычку");
+                }
+            };
+
             return (
                 <div className="container">
                     <h1>Мои привычки</h1>
@@ -73,7 +88,10 @@
                         {habits.map(habit => (
                             <div key={habit.id} className="habit-item" onClick={() => toggleHabit(habit.id)}>
                                 <span className={habit.completed ? "completed" : ""}>{habit.title}</span>
-                                <span>{habit.completed ? "✅" : "⏳"}</span>
+                                <div className='right-container'>
+                                    <button className='delete-habit' onClick={() => deleteHabit(habit.id)}>Удалить</button>
+                                    <span>{habit.completed ? "✅" : "⏳"}</span>    
+                                </div>
                             </div>
                         ))}
                     </div>
