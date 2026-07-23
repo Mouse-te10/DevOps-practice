@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -7,7 +7,7 @@ app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -26,7 +26,16 @@ def get_habits():
     return habits_db
 
 @app.post("/api/habits")
-# def create_habit(habit: Habit):
+def create_habit(habit: Habit):
     new_habit = {"id": len(habits_db) + 1, "title": habit.title, "completed": False}
     habits_db.append(new_habit)
     return new_habit
+
+@app.patch("/api/habits/{id}")
+def switch_completed(id: int):
+    for habit in habits_db:
+        if habit['id'] == id:
+            habit['completed'] = not habit['completed']
+            return habit
+    
+    raise HTTPException(status_code=404, detail='Habit not found')
